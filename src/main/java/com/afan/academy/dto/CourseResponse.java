@@ -9,6 +9,8 @@ public class CourseResponse {
     private String description;
     private Instant createdAt;
     private Instant updatedAt;
+    private Long instructorId;
+    private String instructorName;
 
     public Long getId() {
         return id;
@@ -29,6 +31,14 @@ public class CourseResponse {
     public Instant getUpdatedAt() {
         return updatedAt;
     }
+//---------
+    public Long getInstructorId() {
+        return instructorId;
+    }
+
+    public String getInstructorName() {
+        return instructorName;
+    }
 
     public void setId(Long id) {
         this.id = id;
@@ -48,5 +58,13 @@ public class CourseResponse {
 
     public void setUpdatedAt(Instant updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public void setInstructorId(Long instructorId) {
+        this.instructorId = instructorId;
+    }
+
+    public void setInstructorName(String instructorName) {
+        this.instructorName = instructorName;
     }
 }

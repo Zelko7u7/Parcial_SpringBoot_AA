@@ -3,7 +3,10 @@ package com.afan.academy.service.impl;
 import com.afan.academy.dto.CourseResponse;
 import com.afan.academy.dto.CreateCourseRequest;
 import com.afan.academy.entity.Course;
+import com.afan.academy.entity.Instructor;
+import com.afan.academy.exception.ResourceNotFoundException;
 import com.afan.academy.repository.CourseRepository;
+import com.afan.academy.repository.InstructorRepository;
 import com.afan.academy.service.CourseService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,9 +18,11 @@ import java.util.List;
 public class CourseServiceImpl implements CourseService {
 
     private final CourseRepository repository;
+    private final InstructorRepository instructorRepository;
 
-    public CourseServiceImpl(CourseRepository repository) {
+    public CourseServiceImpl(CourseRepository repository, InstructorRepository instructorRepository) {
         this.repository = repository;
+        this.instructorRepository = instructorRepository;
     }
 
     @Override
@@ -25,6 +30,14 @@ public class CourseServiceImpl implements CourseService {
         Course course = new Course();
         course.setName(request.getName());
         course.setDescription(request.getDescription());
+
+        if (request.getInstructorId() != null) {
+            Instructor instructor = instructorRepository.findById(request.getInstructorId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                    "Instructor " + request.getInstructorId() + " not found"
+                ));
+            course.setInstructor(instructor);
+        }
 
         Course saved = repository.save(course);
         return toResponse(saved);
@@ -43,6 +56,12 @@ public class CourseServiceImpl implements CourseService {
         response.setDescription(course.getDescription());
         response.setCreatedAt(course.getCreatedAt());
         response.setUpdatedAt(course.getUpdatedAt());
+
+        if (course.getInstructor() != null) {
+            response.setInstructorId(course.getInstructor().getId());
+            response.setInstructorName(course.getInstructor().getName());
+        }
+
         return response;
     }
 }
